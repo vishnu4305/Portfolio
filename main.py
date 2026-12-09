@@ -53,10 +53,7 @@ GOOGLE_OAUTH_STATE_COOKIE = "google_oauth_state"
 GOOGLE_OAUTH_VERIFIER_COOKIE = "google_oauth_code_verifier"
 
 @app.get("/google/connect")
-async def google_connect(
-    request: Request,
-    user: User = Depends(require_admin),
-):
+async def google_connect(user: User = Depends(require_admin)):
     if not all((
         settings.GOOGLE_CLIENT_ID,
         settings.GOOGLE_CLIENT_SECRET,
@@ -83,36 +80,35 @@ async def google_connect(
     state = secrets.token_urlsafe(32)
 
     authorization_url, _ = flow.authorization_url(
-    access_type="offline",
-    prompt="consent",
-    include_granted_scopes="true",
-    state=state,
-)
+        access_type="offline",
+        prompt="consent",
+        include_granted_scopes="true",
+        state=state,
+    )
 
-response = RedirectResponse(authorization_url, status_code=303)
+    response = RedirectResponse(authorization_url, status_code=303)
 
-cookie_options = {
-    "httponly": True,
-    "secure": settings.GOOGLE_REDIRECT_URI.startswith("https://"),
-    "samesite": "lax",
-    "max_age": 600,
-    "path": "/google",
-}
+    cookie_options = {
+        "httponly": True,
+        "secure": settings.GOOGLE_REDIRECT_URI.startswith("https://"),
+        "samesite": "lax",
+        "max_age": 600,
+        "path": "/google",
+    }
 
-response.set_cookie(
-    GOOGLE_OAUTH_STATE_COOKIE,
-    state,
-    **cookie_options,
-)
+    response.set_cookie(
+        GOOGLE_OAUTH_STATE_COOKIE,
+        state,
+        **cookie_options,
+    )
 
-response.set_cookie(
-    GOOGLE_OAUTH_VERIFIER_COOKIE,
-    flow.code_verifier,
-    **cookie_options,
-)
+    response.set_cookie(
+        GOOGLE_OAUTH_VERIFIER_COOKIE,
+        flow.code_verifier,
+        **cookie_options,
+    )
 
-return response
-
+    return response
 
 @app.get("/google/callback")
 async def google_callback(
@@ -123,16 +119,12 @@ async def google_callback(
     db: Session = Depends(get_db),
 ):
     saved_state = request.cookies.get(GOOGLE_OAUTH_STATE_COOKIE, "")
-saved_verifier = request.cookies.get(GOOGLE_OAUTH_VERIFIER_COOKIE, "")
+    saved_verifier = request.cookies.get(GOOGLE_OAUTH_VERIFIER_COOKIE, "")
+
     response = RedirectResponse("/admin", status_code=303)
-    response.delete_cookie(
-        GOOGLE_OAUTH_STATE_COOKIE,
-        path="/google",
-    )
-    response.delete_cookie(
-    GOOGLE_OAUTH_VERIFIER_COOKIE,
-    path="/google",
-)
+
+    response.delete_cookie(GOOGLE_OAUTH_STATE_COOKIE, path="/google")
+    response.delete_cookie(GOOGLE_OAUTH_VERIFIER_COOKIE, path="/google")
 
     if error:
         log.warning("Google OAuth authorization was not completed.")
@@ -141,6 +133,9 @@ saved_verifier = request.cookies.get(GOOGLE_OAUTH_VERIFIER_COOKIE, "")
 
     if not saved_state or not secrets.compare_digest(state, saved_state):
         raise HTTPException(status_code=403, detail="Invalid Google OAuth state.")
+
+    if not saved_verifier:
+        raise HTTPException(status_code=400, detail="Missing Google OAuth code verifier. Please reconnect.")
 
     flow = Flow.from_client_config(
         {
@@ -154,13 +149,11 @@ saved_verifier = request.cookies.get(GOOGLE_OAUTH_VERIFIER_COOKIE, "")
         scopes=google_drive.SCOPES,
         redirect_uri=settings.GOOGLE_REDIRECT_URI,
         state=state,
+        code_verifier=saved_verifier,
     )
 
-   flow.code_verifier = saved_verifier
+    flow.fetch_token(code=request.query_params.get("code"))
 
-flow.fetch_token(
-    code=request.query_params.get("code")
-)
     refresh_token = flow.credentials.refresh_token
 
     if not refresh_token:
@@ -173,7 +166,6 @@ flow.fetch_token(
 
     response.headers["Location"] = "/admin?google=connected"
     return response
-
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
