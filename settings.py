@@ -75,3 +75,19 @@ def database_url():
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 ADMIN_NAME = os.getenv("ADMIN_NAME", "Admin")
+
+# --- Google Drive OAuth --------------------------------------------
+
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+
+GOOGLE_DRIVE_FOLDER_ID = os.getenv("GOOGLE_DRIVE_FOLDER_ID", "")
+
+GOOGLE_REDIRECT_URI = os.getenv(
+    "GOOGLE_REDIRECT_URI",
+    "https://vishnu-portfolio-xcf5.onrender.com/google/callback",
+)
+
+GOOGLE_TOKEN_ENCRYPTION_KEY = os.getenv(
+    "GOOGLE_TOKEN_ENCRYPTION_KEY", ""
+)
