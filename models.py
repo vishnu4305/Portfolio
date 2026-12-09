@@ -111,3 +111,23 @@ class Certification(Base):
     issuer: Mapped[str] = mapped_column(String(120), default="")
     year: Mapped[str] = mapped_column(String(10), default="")
     url: Mapped[str] = mapped_column(String(300), default="")
+
+
+class GoogleDriveCredential(Base):
+    __tablename__ = "google_drive_credentials"
+
+    id: Mapped[int] = mapped_column(
+        primary_key=True,
+        autoincrement=False
+    )
+
+    refresh_token_encrypted: Mapped[str] = mapped_column(
+        Text,
+        nullable=False
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now()
+    )

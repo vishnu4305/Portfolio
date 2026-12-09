@@ -1,15 +1,19 @@
 import logging
 import re
 from contextlib import asynccontextmanager
-from urllib.parse import quote
-
+from urllib.parse import quote, urlparse
 from fastapi import BackgroundTasks, Depends, FastAPI, Form, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
+import secrets
 
+from fastapi import Cookie
+from google_auth_oauthlib.flow import Flow
+
+import google_drive
 import content
 import mailer
 import ratelimit
@@ -17,7 +21,7 @@ import settings
 import uploads
 import validators
 from database import get_db, init_db
-from deps import csrf_protect, current_user_optional
+from deps import csrf_protect, current_user_optional, require_admin
 from models import ContactMessage, User
 from routers import admin, auth
 from web import STATIC_DIR, client_ip, get_site, render
@@ -43,6 +47,113 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")   # images/resume added in admin
 app.include_router(auth.router)
 app.include_router(admin.router)
+
+
+GOOGLE_OAUTH_STATE_COOKIE = "google_oauth_state"
+
+
+@app.get("/google/connect")
+async def google_connect(
+    request: Request,
+    user: User = Depends(require_admin),
+):
+    if not all((
+        settings.GOOGLE_CLIENT_ID,
+        settings.GOOGLE_CLIENT_SECRET,
+        settings.GOOGLE_TOKEN_ENCRYPTION_KEY,
+    )):
+        raise HTTPException(
+            status_code=503,
+            detail="Google Drive configuration is incomplete.",
+        )
+
+    flow = Flow.from_client_config(
+        {
+            "web": {
+                "client_id": settings.GOOGLE_CLIENT_ID,
+                "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                "token_uri": "https://oauth2.googleapis.com/token",
+            }
+        },
+        scopes=google_drive.SCOPES,
+        redirect_uri=settings.GOOGLE_REDIRECT_URI,
+    )
+
+    state = secrets.token_urlsafe(32)
+
+    authorization_url, _ = flow.authorization_url(
+        access_type="offline",
+        prompt="consent",
+        include_granted_scopes="true",
+        state=state,
+    )
+
+    response = RedirectResponse(authorization_url, status_code=303)
+    response.set_cookie(
+        GOOGLE_OAUTH_STATE_COOKIE,
+        state,
+        httponly=True,
+        secure=settings.GOOGLE_REDIRECT_URI.startswith("https://"),
+        samesite="lax",
+        max_age=600,
+        path="/google",
+    )
+    return response
+
+
+@app.get("/google/callback")
+async def google_callback(
+    request: Request,
+    state: str = "",
+    error: str = "",
+    user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    saved_state = request.cookies.get(GOOGLE_OAUTH_STATE_COOKIE, "")
+
+    response = RedirectResponse("/admin", status_code=303)
+    response.delete_cookie(
+        GOOGLE_OAUTH_STATE_COOKIE,
+        path="/google",
+    )
+
+    if error:
+        log.warning("Google OAuth authorization was not completed.")
+        response.headers["Location"] = "/admin?google=denied"
+        return response
+
+    if not saved_state or not secrets.compare_digest(state, saved_state):
+        raise HTTPException(status_code=403, detail="Invalid Google OAuth state.")
+
+    flow = Flow.from_client_config(
+        {
+            "web": {
+                "client_id": settings.GOOGLE_CLIENT_ID,
+                "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                "token_uri": "https://oauth2.googleapis.com/token",
+            }
+        },
+        scopes=google_drive.SCOPES,
+        redirect_uri=settings.GOOGLE_REDIRECT_URI,
+        state=state,
+    )
+
+    flow.fetch_token(authorization_response=str(request.url))
+
+    refresh_token = flow.credentials.refresh_token
+
+    if not refresh_token:
+        raise HTTPException(
+            status_code=400,
+            detail="Google did not return a refresh token. Please reconnect with consent.",
+        )
+
+    google_drive.save_refresh_token(db, refresh_token)
+
+    response.headers["Location"] = "/admin?google=connected"
+    return response
 
 
 @app.middleware("http")
@@ -114,12 +225,30 @@ async def experience(request: Request):
 @app.get("/resume")
 async def resume():
     site = get_site()
-    path = uploads.media_path(site["media"]["resume"])
+    resume_url = site["media"]["resume"]
+    if not resume_url:
+        raise HTTPException(status_code=404)
+    # Google Drive PDF
+    parsed = urlparse(resume_url)
+    if (
+        parsed.scheme == "https"
+        and parsed.hostname == "drive.google.com"
+        and parsed.path == "/uc"
+    ):
+        return RedirectResponse(resume_url, status_code=302)
+    # Existing local PDF
+    path = uploads.media_path(resume_url)
     if not path or not path.is_file():
         raise HTTPException(status_code=404)
-    nice = re.sub(r"\W+", "_", site["profile"]["short_name"]).strip("_") or "Resume"
-    return FileResponse(path, media_type="application/pdf", filename=f"{nice}_Resume.pdf")
-
+    nice = (
+        re.sub(r"\W+", "_", site["profile"]["short_name"]).strip("_")
+        or "Resume"
+    )
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename=f"{nice}_Resume.pdf",
+    )
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
 async def robots(request: Request):
