@@ -19,3 +19,7 @@ ENV/
 *.swp
 # Database files (if local)
 *.db
+
+# Uploaded images / resume (managed from the admin pages) and local databases
+uploads/
+*.db
