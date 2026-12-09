@@ -1,0 +1,258 @@
+{
+  "profile": {
+    "name": "Vishnu Vardhan Anumala",
+    "short_name": "Vishnu Vardhan",
+    "initials": "VV",
+    "role": "Python Full Stack Developer",
+    "tagline": "I build reliable web applications with FastAPI, Spring Boot and React, from database design to the user interface.",
+    "open_to": "Open to fresher software engineering roles",
+    "email": "anumalavishnuvardhan43499@gmail.com",
+    "github": "https://github.com/vishnu4305",
+    "linkedin": ""
+  },
+  "about": [
+    "I'm a 2026 B.Tech graduate in Computer Science and Artificial Intelligence from Vignan's Lara Institute of Technology and Science, looking for my first software engineering role.",
+    "I enjoy backend development: building REST APIs and database-driven applications with Python and FastAPI, or Java and Spring Boot, backed by MySQL, with a React front end when a project needs one.",
+    "I interned at Novantix as a Java full stack developer and I'm now deepening my Python full stack skills with FastAPI and SQLAlchemy, while exploring how to bring AI into the applications I build. I learn fastest by building things end to end."
+  ],
+  "skills": [
+    {
+      "group": "Languages",
+      "items": [
+        "Python",
+        "Java",
+        "JavaScript",
+        "SQL"
+      ]
+    },
+    {
+      "group": "Backend",
+      "items": [
+        "FastAPI",
+        "Spring Boot",
+        "Hibernate",
+        "SQLAlchemy",
+        "Node.js / Express"
+      ]
+    },
+    {
+      "group": "Frontend",
+      "items": [
+        "React.js",
+        "HTML",
+        "CSS"
+      ]
+    },
+    {
+      "group": "Databases",
+      "items": [
+        "MySQL",
+        "MongoDB"
+      ]
+    },
+    {
+      "group": "Tools & Testing",
+      "items": [
+        "Git",
+        "Postman",
+        "API Testing"
+      ]
+    },
+    {
+      "group": "AI / ML",
+      "items": [
+        "Machine Learning",
+        "n8n AI workflows",
+        "LangChain"
+      ]
+    }
+  ],
+  "strip": [
+    "Python",
+    "FastAPI",
+    "Java",
+    "Spring Boot",
+    "React",
+    "MySQL"
+  ],
+  "categories": {
+    "python": "Python",
+    "java": "Java",
+    "ai": "AI/ML",
+    "frontend": "Frontend"
+  },
+  "projects": [
+    {
+      "title": "TalentHub",
+      "description": "Job portal that connects candidates and employers, with a built-in job application tracker.",
+      "category": "python",
+      "featured": true,
+      "status": "",
+      "tech": [
+        "Python",
+        "FastAPI",
+        "SQLAlchemy",
+        "MySQL",
+        "Jinja2"
+      ],
+      "highlights": [
+        "Separate registration, login and dashboards for candidates and employers",
+        "Jobs, applications and application tracking on a relational schema (candidates, employers, jobs, applications)",
+        "Personal job application tracker integrated into the portal"
+      ],
+      "github": "",
+      "demo": "",
+      "image": ""
+    },
+    {
+      "title": "TableTap",
+      "description": "Restaurant ordering management system with QR-based table ordering.",
+      "category": "java",
+      "featured": true,
+      "status": "",
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "React",
+        "MySQL"
+      ],
+      "highlights": [
+        "QR-code based ordering flow for restaurant tables"
+      ],
+      "github": "",
+      "demo": "",
+      "image": ""
+    },
+    {
+      "title": "ShapDrop",
+      "description": "Python e-commerce application.",
+      "category": "python",
+      "featured": true,
+      "status": "",
+      "tech": [
+        "Python",
+        "FastAPI",
+        "MySQL"
+      ],
+      "highlights": [],
+      "github": "",
+      "demo": "",
+      "image": ""
+    },
+    {
+      "title": "Coding Judge Platform",
+      "description": "LeetCode-style platform where users solve problems and run their code against test cases.",
+      "category": "python",
+      "featured": false,
+      "status": "In progress",
+      "tech": [
+        "FastAPI",
+        "React",
+        "PostgreSQL",
+        "Judge0"
+      ],
+      "highlights": [],
+      "github": "",
+      "demo": "",
+      "image": ""
+    },
+    {
+      "title": "Recipe Recommendation System",
+      "description": "AI-based recipe recommendation platform.",
+      "category": "ai",
+      "featured": false,
+      "status": "",
+      "tech": [
+        "Python",
+        "Machine Learning",
+        "React"
+      ],
+      "highlights": [],
+      "github": "",
+      "demo": "",
+      "image": ""
+    },
+    {
+      "title": "AI Job-Application Automation",
+      "description": "Automated pipeline that processes job postings with AI agents and stores the results in a database.",
+      "category": "ai",
+      "featured": false,
+      "status": "",
+      "tech": [
+        "n8n",
+        "LangChain",
+        "OpenRouter",
+        "Supabase"
+      ],
+      "highlights": [],
+      "github": "",
+      "demo": "",
+      "image": ""
+    },
+    {
+      "title": "Library Management System",
+      "description": "Library system with secure, token-based authentication.",
+      "category": "java",
+      "featured": false,
+      "status": "",
+      "tech": [
+        "Java",
+        "Spring Boot",
+        "Spring Security",
+        "JWT"
+      ],
+      "highlights": [],
+      "github": "",
+      "demo": "",
+      "image": ""
+    },
+    {
+      "title": "CodeLearn",
+      "description": "Interactive programming learning platform.",
+      "category": "frontend",
+      "featured": false,
+      "status": "",
+      "tech": [
+        "React",
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "highlights": [],
+      "github": "",
+      "demo": "",
+      "image": ""
+    }
+  ],
+  "experience": [
+    {
+      "title": "Java Full Stack Developer Intern",
+      "org": "Novantix",
+      "period": "April 2026 - July 2026",
+      "points": [
+        "Built Module 7 (Reports & Audit) of a nine-module, console-based Java Mini ERP, using Core Java and file-based persistence.",
+        "Integrated the module with teammate-owned modules: Login, Employee, Payroll, Supplier/Purchase and Sales.",
+        "Worked with Java, OOP, Spring Boot, Hibernate, MySQL and React.js during the internship."
+      ]
+    },
+    {
+      "title": "Full Stack Python Training",
+      "org": "Innomatics Research Labs",
+      "period": "2026",
+      "points": [
+        "Python fundamentals, database connectivity, SQL, FastAPI and SQLAlchemy.",
+        "API testing with Postman."
+      ]
+    },
+    {
+      "title": "B.Tech - Computer Science and AI",
+      "org": "Vignan's Lara Institute of Technology and Science",
+      "period": "2022 - 2026",
+      "points": [
+        "CGPA: 8.02"
+      ],
+      "kind": "education"
+    }
+  ],
+  "certifications": []
+}
