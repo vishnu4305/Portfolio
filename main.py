@@ -145,6 +145,18 @@ CONTACT_LIMIT, CONTACT_WINDOW = 5, 600   # 5 messages per 10 minutes per IP
 CONTACT_META = dict(title="Contact", description="Get in touch with Vishnu Vardhan Anumala.")
 
 
+
+# ---------- privacy policy -------------------------------------------------------
+@app.get("/privacy")
+async def privacy(request: Request):
+    return render(
+        request,
+        "privacy.html",
+        title="Privacy Policy",
+        description="Privacy policy explaining how this portfolio website handles personal information.",
+    )
+
+
 def _contact_page(request, *, status_code=200, sent=False, values=None, error=None):
     return render(request, "contact.html", status_code=status_code, csrf=True, sent=sent,
                   values=values or {}, error=error, **CONTACT_META)

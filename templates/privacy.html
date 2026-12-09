@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section page-head">
+  <div class="container narrow">
+    <h1 class="section-title left">Privacy Policy</h1>
+
+    <p class="muted">Last updated: December 9, 2026</p>
+
+    <h2>1. Introduction</h2>
+    <p>
+      Welcome to my personal portfolio website. I respect your privacy
+      and aim to handle your personal information responsibly.
+      This policy explains what information may be collected when
+      you use this website.
+    </p>
+
+    <h2>2. Information We Collect</h2>
+    <p>Depending on how you use this website, information may include:</p>
+    <ul>
+      <li>Name, email address, subject and message submitted through the contact form.</li>
+      <li>Name and email address provided when creating an account.</li>
+      <li>Technical information required to operate and protect the website.</li>
+    </ul>
+
+    <h2>3. How Information Is Used</h2>
+    <p>Information may be used to:</p>
+    <ul>
+      <li>Respond to contact messages and enquiries.</li>
+      <li>Provide account and login functionality.</li>
+      <li>Maintain website security and prevent misuse.</li>
+      <li>Operate and improve the portfolio website.</li>
+    </ul>
+
+    <h2>4. Cookies</h2>
+    <p>
+      This website uses cookies for authentication, security and
+      remembering your display theme. You can manage cookies through
+      your browser settings. Disabling certain cookies may affect
+      website functionality.
+    </p>
+
+    <h2>5. Third-Party Services</h2>
+    <p>
+      The website may use third-party services for hosting, database
+      storage, email delivery and file storage. These providers may
+      process information as necessary to provide their services.
+    </p>
+    <p>
+      Public portfolio assets, such as the profile image and resume,
+      may be accessible to anyone visiting the website.
+    </p>
+
+    <h2>6. Data Security</h2>
+    <p>
+      Reasonable technical measures are used to protect information.
+      However, no internet transmission or electronic storage system
+      can be guaranteed to be completely secure.
+    </p>
+
+    <h2>7. Data Retention</h2>
+    <p>
+      Information is retained only for as long as reasonably necessary
+      for the purposes described in this policy, subject to applicable
+      legal requirements.
+    </p>
+
+    <h2>8. Your Choices</h2>
+    <p>
+      You may contact me to request information about personal data
+      associated with your use of this website or to request its
+      correction or deletion, subject to applicable requirements.
+    </p>
+
+    <h2>9. Contact</h2>
+    <p>
+      If you have questions about this Privacy Policy, contact me at:
+      <a class="text-link" href="mailto:{{ site.profile.email }}">
+        {{ site.profile.email }}
+      </a>.
+    </p>
+  </div>
+</section>
+{% endblock %}
