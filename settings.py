@@ -46,11 +46,21 @@ TRUST_PROXY = _flag("TRUST_PROXY")
 
 
 # --- Database -------------------------------------------------------------
+
 def database_url():
-    """DATABASE_URL wins; otherwise build a MySQL URL from the DB_* variables."""
+    """DATABASE_URL wins; otherwise build a MySQL URL from DB_* variables."""
     url = os.getenv("DATABASE_URL")
+
     if url:
+        # Use Psycopg 3 for PostgreSQL connections.
+        if url.startswith("postgresql://"):
+            url = url.replace(
+                "postgresql://",
+                "postgresql+psycopg://",
+                1,
+            )
         return url
+
     return URL.create(
         "mysql+mysqlconnector",
         username=os.getenv("DB_USER", "portfolio"),
