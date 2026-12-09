@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section page-head">
+  <div class="container">
+    <h1 class="section-title left">Admin dashboard</h1>
+    <p class="lead">Edit everything on your portfolio from here. Changes appear on the public site straight away.</p>
+    <div class="admin-tiles">
+      {% for t in tiles %}
+      <a class="admin-tile" href="{{ t.url }}">
+        <span class="admin-tile-count">{% if t.count is none %}&#9998;{% else %}{{ t.count }}{% endif %}</span>
+        <strong>{{ t.label }}</strong>
+        <span class="muted">{{ t.hint }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="btn-row" style="margin-top:32px">
+      <a class="btn btn-solid" href="/admin/projects/new">+ Add project</a>
+      <a class="btn btn-outline" href="/admin/experience/new">+ Add experience</a>
+      <a class="btn btn-outline" href="/" >View website</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

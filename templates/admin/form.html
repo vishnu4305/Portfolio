@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit' if item_id else 'New' }} {{ entity.label|lower }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if item_id else 'New' }} {{ entity.label|lower }}</h1>
+{% if error %}<p class="notice bad" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="form wide">
+  {% for f in entity.fields %}
+    {% set v = values.get(f.name) %}
+    {% if f.type == 'checkbox' %}
+      <label class="check"><input type="checkbox" name="{{ f.name }}" {{ 'checked' if v }}> {{ f.label }}</label>
+    {% else %}
+    <label>{{ f.label }}
+      {% if f.type == 'textarea' %}<textarea name="{{ f.name }}" rows="{{ f.rows or 4 }}">{{ v or '' }}</textarea>
+      {% elif f.type == 'select' %}
+        <select name="{{ f.name }}">{% for val, lab in f.choices %}<option value="{{ val }}" {{ 'selected' if v == val }}>{{ lab }}</option>{% endfor %}</select>
+      {% elif f.type == 'combo' %}
+        <input name="{{ f.name }}" list="dl-{{ f.name }}" value="{{ v or '' }}" {{ 'required' if f.required }}>
+        <datalist id="dl-{{ f.name }}">{% for c in combo.get(f.name, []) %}<option value="{{ c }}">{% endfor %}</datalist>
+      {% elif f.type == 'file' %}
+        <input type="file" name="{{ f.name }}" accept="image/png,image/jpeg,image/webp,image/gif">
+        {% if v %}<small>Current: {{ v }} (upload a new file to replace it)</small>{% endif %}
+      {% elif f.type == 'number' %}<input type="number" name="{{ f.name }}" value="{{ v if v is not none else 0 }}">
+      {% else %}<input type="{{ 'url' if f.type == 'url' else 'text' }}" name="{{ f.name }}" value="{{ v or '' }}" {{ 'required' if f.required }}>
+      {% endif %}
+      {% if f.help %}<small>{{ f.help }}</small>{% endif %}
+    </label>
+    {% endif %}
+  {% endfor %}
+  <div class="btn-row">
+    <button class="btn btn-solid" type="submit">Save</button>
+    <a class="btn btn-outline" href="/admin/{{ key }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

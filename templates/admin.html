@@ -1,35 +1,32 @@
 {% extends "base.html" %}
-{% block title %}Admin | Portfolio{% endblock %}
+{% from "_macros.html" import csrf_field %}
 {% block content %}
-<section class="section">
-    <h1>Contact Messages</h1>
-    <div class="admin-table">
-        <table>
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Subject</th>
-                    <th>Message</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for message in messages %}
-                <tr>
-                    <td>{{ message.name }}</td>
-                    <td>{{ message.email }}</td>
-                    <td>{{ message.subject }}</td>
-                    <td>{{ message.message }}</td>
-                    <td>{{ message.created_at }}</td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="5">No messages found.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<section class="section page-head admin">
+  <div class="container">
+    <p class="crumbs"><a class="text-link" href="/admin">&larr; Dashboard</a></p>
+    <h1>Messages <small>({{ messages|length }})</small></h1>
+    {% if flash %}<p class="notice ok" role="status">{{ flash }}</p>{% endif %}
+    {% if error %}<p class="notice bad" role="alert">{{ error }}</p>{% endif %}
+    {% if not messages and not error %}<p class="muted">No messages yet.</p>{% endif %}
+    <div class="msg-list">
+      {% for m in messages %}
+      <div class="msg">
+        <details>
+          <summary>
+            <span class="who">{{ m.name }}{% if m.user %} <span class="badge">member</span>{% endif %}</span>
+            <span class="subj">{{ m.subject }}</span>
+            <span class="when">{{ m.created_at }}</span>
+          </summary>
+          <p class="from">From: <a href="mailto:{{ m.email }}">{{ m.email }}</a></p>
+          <p class="body">{{ m.message }}</p>
+          <form class="inline-form" method="post" action="/admin/messages/{{ m.id }}/delete" data-confirm="Delete this message?">
+            {{ csrf_field(csrf_token) }}
+            <button class="btn btn-danger btn-sm" type="submit">Delete message</button>
+          </form>
+        </details>
+      </div>
+      {% endfor %}
     </div>
+  </div>
 </section>
 {% endblock %}

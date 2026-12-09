@@ -1,17 +1,13 @@
 {% extends "base.html" %}
-{% block title %}About | Vishnu Portfolio{% endblock %}
 {% block content %}
-<section class="section">
-    <h1>About Me</h1>
-    <p>
-        I am a Computer Science and Artificial
-        Intelligence graduate interested in
-        backend development, Python and AI.
-    </p>
-    <p>
-        I enjoy building real-world applications,
-        learning new technologies and solving
-        programming problems.
-    </p>
+<section class="section page-head">
+  <div class="container narrow">
+    <h1 class="section-title left">About me</h1>
+    {% for para in site.about %}<p class="lead">{{ para }}</p>{% endfor %}
+    <div class="btn-row">
+      {% if has_resume %}<a class="btn btn-solid" href="/resume">Download resume</a>{% endif %}
+      <a class="btn {{ 'btn-outline' if has_resume else 'btn-solid' }}" href="/contact">Contact me</a>
+    </div>
+  </div>
 </section>
 {% endblock %}

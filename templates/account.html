@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section page-head">
+  <div class="container narrow">
+    <h1 class="section-title left">Your account</h1>
+
+    <div class="account-card">
+      <dl class="account-list">
+        <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
+        <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+        <div><dt>Role</dt><dd><span class="badge">{{ user.role }}</span></dd></div>
+        <div><dt>Member since</dt><dd>{{ user.created_at.strftime('%d %b %Y') if user.created_at else '' }}</dd></div>
+      </dl>
+    </div>
+    {% if user.role == 'admin' %}<p><a class="btn btn-solid" href="/admin/messages">Open admin inbox</a></p>{% endif %}
+
+    <h2 class="section-title left sp">Your messages</h2>
+    {% if messages %}
+    <div class="msg-list">
+      {% for m in messages %}
+      <div class="msg">
+        <details>
+          <summary>
+            <span class="who">{{ m.subject }}</span>
+            <span class="when">{{ m.created_at.strftime('%d %b %Y, %H:%M') if m.created_at else '' }}</span>
+          </summary>
+          <p class="body">{{ m.message }}</p>
+        </details>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">You haven't sent any messages yet. <a class="text-link" href="/contact">Send one</a>.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

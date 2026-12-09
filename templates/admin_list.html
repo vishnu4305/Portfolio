@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block content %}
+<section class="section page-head">
+  <div class="container narrow">
+    <p class="crumbs"><a class="text-link" href="/admin">&larr; Dashboard</a></p>
+    <h1 class="section-title left">{{ res.plural }}</h1>
+    <p class="lead">{{ res.intro }}</p>
+    {% if flash %}<p class="notice ok" role="status">{{ flash }}</p>{% endif %}
+    <p><a class="btn btn-solid" href="/admin/{{ res.key }}/new">+ Add {{ res.singular|lower }}</a></p>
+
+    {% if rows %}
+    <ul class="admin-list">
+      {% for r in rows %}
+      <li class="admin-item">
+        <div class="admin-item-main">
+          <strong>{{ r.title }}</strong>{% if r.badge %} <span class="badge">{{ r.badge }}</span>{% endif %}
+          {% if r.subtitle %}<span class="muted">{{ r.subtitle }}</span>{% endif %}
+        </div>
+        <div class="item-actions">
+          <form class="inline-form" method="post" action="/admin/{{ res.key }}/{{ r.id }}/move">
+            {{ csrf_field(csrf_token) }}<input type="hidden" name="direction" value="up">
+            <button class="btn btn-outline btn-sm" type="submit" aria-label="Move up" title="Move up" {% if loop.first %}disabled{% endif %}>&uarr;</button>
+          </form>
+          <form class="inline-form" method="post" action="/admin/{{ res.key }}/{{ r.id }}/move">
+            {{ csrf_field(csrf_token) }}<input type="hidden" name="direction" value="down">
+            <button class="btn btn-outline btn-sm" type="submit" aria-label="Move down" title="Move down" {% if loop.last %}disabled{% endif %}>&darr;</button>
+          </form>
+          <a class="btn btn-outline btn-sm" href="/admin/{{ res.key }}/{{ r.id }}/edit">Edit</a>
+          <form class="inline-form" method="post" action="/admin/{{ res.key }}/{{ r.id }}/delete"
+                data-confirm="Delete &quot;{{ r.title }}&quot;? This cannot be undone.">
+            {{ csrf_field(csrf_token) }}
+            <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Nothing here yet. Use the button above to add your first {{ res.singular|lower }}.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

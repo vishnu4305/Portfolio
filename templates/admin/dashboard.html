@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="kpis">
+  <div><span>Unread messages</span><b>{{ unread }}</b></div>
+  <div><span>Views, last 7 days</span><b>{{ views.d7 }}</b></div>
+  <div><span>Visitors, last 7 days</span><b>{{ views.visitors7 }}</b></div>
+  <div><span>Views, last 30 days</span><b>{{ views.d30 }}</b></div>
+  <div><span>Views, all time</span><b>{{ views.total }}</b></div>
+</div>
+
+<h2>Views per day (14 days)</h2>
+<div class="bars" role="img" aria-label="Daily page views for the last 14 days">
+  {% for s in series %}
+  <div class="bar" title="{{ s.day|datefmt('%d %b') }}: {{ s.count }}">
+    <i style="height: {{ (s.count / peak * 100)|round(0) }}%"></i><span>{{ s.day.day }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="two-col">
+  <div>
+    <h2>Top pages (30 days)</h2>
+    <table><thead><tr><th>Page</th><th>Views</th><th>Visitors</th></tr></thead><tbody>
+      {% for r in top_pages %}<tr><td>{{ r.path }}</td><td>{{ r.views }}</td><td>{{ r.visitors }}</td></tr>
+      {% else %}<tr><td colspan="3">No data yet.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <div>
+    <h2>Referrers (30 days)</h2>
+    <table><thead><tr><th>Site</th><th>Views</th></tr></thead><tbody>
+      {% for r in referrers %}<tr><td>{{ r.referrer }}</td><td>{{ r.views }}</td></tr>
+      {% else %}<tr><td colspan="2">No external referrers yet.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+<p class="muted">Visits from bots and from you (while logged in) are not counted. Visitors are anonymous daily hashes, so “visitors” is unique people per day, summed over the period.</p>
+{% endblock %}

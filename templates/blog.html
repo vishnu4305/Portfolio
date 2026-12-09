@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Blog | {{ site.OWNER_NAME }}{% endblock %}
+{% block content %}
+<section class="section page-head">
+  <div class="container narrow">
+    <h1 class="section-title left">What I’m learning</h1>
+    <p class="lead">Notes on problems I ran into while building things, and how I solved them.</p>
+    <ul class="post-list">
+      {% for p in posts %}
+      <li><a href="/blog/{{ p.slug }}"><h2>{{ p.title }}</h2></a>
+        <p class="t-meta">{{ p.created_at|datefmt }}</p><p>{{ p.excerpt }}</p></li>
+      {% else %}<li>No posts yet.</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

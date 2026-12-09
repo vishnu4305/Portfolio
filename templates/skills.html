@@ -1,15 +1,18 @@
-
 {% extends "base.html" %}
-{% block title %}Skills | Vishnu Portfolio{% endblock %}
 {% block content %}
-<section class="section">
-    <h1>Technical Skills</h1>
-    <div class="skills-container">
-        {% for skill in skills %}
-        <div class="skill-card">
-            {{ skill }}
-        </div>
-        {% endfor %}
+<section class="section page-head">
+  <div class="container">
+    <h1 class="section-title">Skills</h1>
+    <span class="rule-v" aria-hidden="true"></span>
+    {% if not site.skills %}<p class="center muted">Skills are coming soon.</p>{% endif %}
+    <div class="skill-groups">
+      {% for g in site.skills %}
+      <div class="skill-group reveal">
+        <h2 class="skill-title">{{ g.group }}</h2>
+        <ul>{% for s in g['items'] %}<li>{{ s }}</li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
     </div>
+  </div>
 </section>
 {% endblock %}

@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ entity.plural }}{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>{{ entity.plural }}</h1>
+  <a class="btn btn-solid btn-sm" href="/admin/{{ key }}/new">Add {{ entity.label|lower }}</a>
+</div>
+{% if msg %}<p class="notice ok" role="status">{{ msg }}</p>{% endif %}
+<div class="table-wrap"><table>
+  <thead><tr>{% for col, label in entity.list %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      {% for col, label in entity.list %}
+        {% set v = r[col] %}
+        <td>{% if v is sameas true or v is sameas false or col in ('featured', 'is_published') %}{{ '✓' if v else '–' }}
+            {% elif v.strftime is defined %}{{ v|datefmt }}{% else %}{{ v }}{% endif %}</td>
+      {% endfor %}
+      <td class="row-actions">
+        <a class="btn btn-sm btn-outline" href="/admin/{{ key }}/{{ r.id }}/edit">Edit</a>
+        <form method="post" action="/admin/{{ key }}/{{ r.id }}/delete" onsubmit="return confirm('Delete this {{ entity.label|lower }}?')">
+          <button class="btn btn-sm btn-danger">Delete</button></form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="{{ entity.list|length + 1 }}">Nothing here yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

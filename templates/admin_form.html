@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block content %}
+<section class="section page-head">
+  <div class="container narrow">
+    <p class="crumbs"><a class="text-link" href="{{ back_url }}">&larr; {{ 'Dashboard' if singleton else res.plural }}</a></p>
+    <h1 class="section-title left">{{ title }}</h1>
+    {% if singleton %}<p class="lead">{{ res.intro }}</p>{% endif %}
+    {% if flash %}<p class="notice ok" role="status">{{ flash }}</p>{% endif %}
+
+    {% if errors %}
+    <div class="notice bad" role="alert">
+      <strong>Please fix the following:</strong>
+      <ul class="error-list">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <form class="form" method="post" action="{{ action }}" enctype="multipart/form-data">
+      {{ csrf_field(csrf_token) }}
+      {% for f in res.fields %}
+        {% set v = values.get(f.name) %}
+        {% if f.kind == 'checkbox' %}
+        <label class="check">
+          <input type="checkbox" name="{{ f.name }}" value="1" {% if v %}checked{% endif %}>
+          <span>{{ f.label }}</span>
+        </label>
+
+        {% elif f.kind in ('image', 'pdf') %}
+        <div class="file-field">
+          <span class="file-label">{{ f.label }}{% if f.hint %} <span class="field-hint">{{ f.hint }}</span>{% endif %}</span>
+          {% if v %}
+            {% if f.kind == 'image' %}<img class="file-preview" src="{{ v }}" alt="Current {{ f.label|lower }}">
+            {% else %}<a class="text-link" href="{{ v }}" target="_blank" rel="noopener">View current file</a>{% endif %}
+            <label class="check"><input type="checkbox" name="{{ f.name }}_remove" value="1"><span>Remove current file</span></label>
+          {% endif %}
+          <input type="file" name="{{ f.name }}_file" accept="{{ 'image/png,image/jpeg,image/webp' if f.kind == 'image' else 'application/pdf' }}">
+        </div>
+
+        {% elif f.kind in ('textarea', 'paragraphs', 'lines') %}
+        <label><span class="lbl">{{ f.label }}{% if f.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</span>
+          {% if f.hint %}<span class="field-hint">{{ f.hint }}</span>{% endif %}
+          <textarea name="{{ f.name }}" rows="{{ f.rows }}" maxlength="{{ f.maxlen }}" {% if f.required %}required{% endif %}>{{ v or '' }}</textarea>
+        </label>
+
+        {% elif f.kind == 'select' %}
+        <label><span class="lbl">{{ f.label }}{% if f.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</span>
+          <select name="{{ f.name }}">
+            {% for value, label in f.choices %}<option value="{{ value }}" {% if v == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+
+        {% else %}
+        <label><span class="lbl">{{ f.label }}{% if f.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</span>
+          {% if f.hint %}<span class="field-hint">{{ f.hint }}</span>{% endif %}
+          <input type="{{ 'url' if f.kind == 'url' else 'email' if f.kind == 'email' else 'text' }}"
+                 name="{{ f.name }}" maxlength="{{ f.maxlen }}" value="{{ v or '' }}" {% if f.required %}required{% endif %}>
+        </label>
+        {% endif %}
+      {% endfor %}
+
+      <div class="form-actions">
+        <button class="btn btn-solid" type="submit">Save</button>
+        <a class="btn btn-outline" href="{{ back_url }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

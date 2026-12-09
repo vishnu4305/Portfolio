@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Messages <small>({{ total }})</small></h1>
+  <div class="filters">
+    <a class="filter {{ 'active' if show == 'all' }}" href="/admin/messages?show=all">All</a>
+    <a class="filter {{ 'active' if show == 'unread' }}" href="/admin/messages?show=unread">Unread</a>
+  </div>
+</div>
+{% if msg %}<p class="notice ok" role="status">{{ msg }}</p>{% endif %}
+
+<ul class="msg-list">
+  {% for m in rows %}
+  <li class="msg {{ '' if m.is_read else 'unread' }}">
+    <details>
+      <summary>
+        <span class="who">{{ m.name }}</span>
+        <span class="subj">{{ m.subject }}</span>
+        <span class="when">{{ m.created_at|datefmt('%d %b %Y, %H:%M') }}</span>
+      </summary>
+      <p class="from"><a href="mailto:{{ m.email }}?subject=Re: {{ m.subject|urlencode }}">{{ m.email }}</a></p>
+      <p class="body">{{ m.message }}</p>
+    </details>
+    <div class="msg-actions">
+      <form method="post" action="/admin/messages/{{ m.id }}/toggle-read">
+        <input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="show" value="{{ show }}">
+        <button class="btn btn-sm btn-outline">{{ 'Mark unread' if m.is_read else 'Mark read' }}</button>
+      </form>
+      <form method="post" action="/admin/messages/{{ m.id }}/delete" onsubmit="return confirm('Delete this message permanently?')">
+        <input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="show" value="{{ show }}">
+        <button class="btn btn-sm btn-danger">Delete</button>
+      </form>
+    </div>
+  </li>
+  {% else %}<li class="msg">No messages{{ ' unread' if show == 'unread' }}.</li>{% endfor %}
+</ul>
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if page > 1 %}<a href="/admin/messages?page={{ page - 1 }}&show={{ show }}">Previous</a>{% endif %}
+  {% for n in range(1, pages + 1) %}
+    {% if n == page %}<span class="current" aria-current="page">{{ n }}</span>
+    {% else %}<a href="/admin/messages?page={{ n }}&show={{ show }}">{{ n }}</a>{% endif %}
+  {% endfor %}
+  {% if page < pages %}<a href="/admin/messages?page={{ page + 1 }}&show={{ show }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Admin{% endblock %} | {{ site.OWNER_SHORT }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-theme admin">
+  {% if request.url.path != '/admin/login' %}
+  <header class="admin-bar">
+    <nav class="container admin-nav" aria-label="Admin">
+      <a href="/admin" class="logo">Admin</a>
+      <a href="/admin/messages">Messages{% if unread %} <span class="badge">{{ unread }}</span>{% endif %}</a>
+      {% for key, e in entities.items() %}<a href="/admin/{{ key }}">{{ e.plural }}</a>{% endfor %}
+      <span class="spacer"></span>
+      <a href="/" target="_blank">View site</a>
+      <form action="/admin/logout" method="post"><button class="linklike">Log out</button></form>
+    </nav>
+  </header>
+  {% endif %}
+  <main class="container admin-main">{% block content %}{% endblock %}</main>
+</body>
+</html>

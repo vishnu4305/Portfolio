@@ -1,39 +1,59 @@
-
 {% extends "base.html" %}
-{% block title %}Home | Vishnu Vardhan{% endblock %}
+{% from "_macros.html" import socials, project_card %}
 {% block content %}
 <section class="hero">
-    <div class="hero-content">
-        <p class="hero-tag">WELCOME TO MY PORTFOLIO</p>
-        <h1>
-            Hi, I'm <span>Vishnu Vardhan</span>
-        </h1>
-        <h2>Python Full Stack Developer</h2>
-        <p class="hero-description">
-            I build modern web applications using Python, FastAPI,
-            Java, Spring Boot and modern technologies.
-            I enjoy solving problems and turning ideas into
-            practical applications.
-        </p>
-        <div class="hero-tech">
-            <span>Python</span>
-            <span>FastAPI</span>
-            <span>Java</span>
-            <span>MySQL</span>
-        </div>
-        <div class="hero-actions">
-            <a href="{{ url_for('projects') }}" class="btn">
-                Explore Projects →
-            </a>
-            <a href="{{ url_for('contact') }}" class="secondary-btn">
-                Contact Me
-            </a>
-        </div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1 class="hello">Hello<span class="dot">.</span></h1>
+      <p class="hero-sub">I'm {{ site.profile.short_name }}</p>
+      <p class="hero-role">{{ site.profile.role }}</p>
+      <p class="hero-desc">{{ site.profile.tagline }}</p>
+      {% if site.profile.open_to %}<p class="open-tag"><span class="pulse" aria-hidden="true"></span>{{ site.profile.open_to }}</p>{% endif %}
+      <div class="btn-row">
+        <a class="btn btn-solid" href="/projects">View my work</a>
+        {% if has_resume %}<a class="btn btn-outline" href="/resume">Download resume</a>{% endif %}
+        <a class="btn btn-outline" href="/contact">Contact me</a>
+      </div>
+      <div class="hero-socials">{{ socials(site.profile) }}</div>
     </div>
-    <div class="hero-image">
-        <img
-            src="{{ url_for('static', path='images/vishnupassportjob - Copy.jpg') }}"
-            alt="Vishnu Vardhan - Developer">
+    <div class="hero-photo">
+      <svg class="chev chev-l" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+      {% if has_photo %}
+      <img src="{{ site.media.photo }}" alt="Portrait of {{ site.profile.name }}" width="400" height="400">
+      {% else %}
+      <div class="monogram" aria-hidden="true">{{ site.profile.initials }}</div>
+      {% endif %}
+      <svg class="chev chev-r" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>
     </div>
+  </div>
+</section>
+
+{% if site.strip %}
+<section class="strip" aria-label="Main technologies">
+  <div class="container">
+    <ul class="strip-list">{% for s in site.strip %}<li>{{ s }}</li>{% endfor %}</ul>
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Featured projects</h2>
+    <span class="rule-v" aria-hidden="true"></span>
+    <div class="cards">
+      {% for p in featured %}{{ project_card(p, is_admin) }}{% endfor %}
+    </div>
+    <p class="center"><a class="btn btn-outline" href="/projects">See all projects</a></p>
+  </div>
+</section>
+{% endif %}
+
+<section class="section alt">
+  <div class="container narrow center">
+    <h2 class="section-title">Let's work together</h2>
+    <p class="lead" style="margin-inline:auto">I'm looking for my first software engineering role. If you have an opening or just want to say hello, I'd love to hear from you.</p>
+    <a class="btn btn-solid" href="/contact">Get in touch</a>
+  </div>
 </section>
 {% endblock %}

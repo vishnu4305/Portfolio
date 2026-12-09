@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title }} | {{ site.OWNER_NAME }}{% endblock %}
+{% block description %}{{ p.summary }}{% endblock %}
+{% block content %}
+<article class="section detail">
+  <div class="container narrow">
+    <a class="text-link" href="/projects">All projects</a>
+    <h1 class="section-title left">{{ p.title }}</h1>
+    <p class="lead">{{ p.summary }}</p>
+    <div class="card-actions">
+      {% if p.github_url %}<a class="btn btn-outline" href="{{ p.github_url }}" target="_blank" rel="noopener">View on GitHub</a>{% endif %}
+      {% if p.live_url %}<a class="btn btn-solid" href="{{ p.live_url }}" target="_blank" rel="noopener">Open live demo</a>{% endif %}
+    </div>
+    {% if p.screenshot %}<img class="detail-shot" src="/static/{{ p.screenshot }}" alt="Screenshot of {{ p.title }}">{% endif %}
+    {% if p.tech_list %}<h2>Stack</h2><ul class="chips">{% for t in p.tech_list %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+    {% if p.problem %}<h2>The problem</h2><p class="prose">{{ p.problem }}</p>{% endif %}
+    {% if p.architecture %}<h2>Architecture</h2><p class="prose">{{ p.architecture }}</p>{% endif %}
+    {% if p.learned %}<h2>What I learned</h2><p class="prose">{{ p.learned }}</p>{% endif %}
+  </div>
+</article>
+{% endblock %}

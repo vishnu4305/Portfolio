@@ -1,51 +1,95 @@
-
+{% from "_macros.html" import socials, csrf_field %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Vishnu Portfolio{% endblock %}</title>
-    <meta name="description" content="Vishnu Vardhan - Python Full Stack Developer Portfolio">
-    <link rel="stylesheet"
-          href="{{ url_for('static', path='css/style.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}{% if title != site.profile.name %} | {{ site.profile.name }}{% endif %}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="theme-color" content="#2563eb">
+  {% if noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.profile.name }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ request.url }}">
+  {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+  <meta name="twitter:card" content="{{ 'summary_large_image' if og_image else 'summary' }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script>
+    /* Runs before paint: apply saved/OS theme so there is no flash. */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      var r = document.documentElement;
+      r.classList.add("js");
+      r.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}?v={{ asset_v }}">
+  <script defer src="{{ url_for('static', path='js/main.js') }}?v={{ asset_v }}"></script>
 </head>
-<body class="{{ theme }}-theme">
-    <header class="header">
-        <nav class="navbar">
-            <a href="{{ url_for('home') }}" class="logo">
-                Vishnu Vardhan Anumala
-            </a>
-            <ul class="nav-links">
-                <li><a href="{{ url_for('home') }}"
-                    class="{% if request.url.path == '/' %}active{% endif %}">Home</a></li>
-                <li><a href="{{ url_for('about') }}"
-                    class="{% if request.url.path == '/about' %}active{% endif %}">About</a></li>
-                <li><a href="{{ url_for('skills') }}"
-                    class="{% if request.url.path == '/skills' %}active{% endif %}">Skills</a></li>
-                <li><a href="{{ url_for('projects') }}"
-                    class="{% if request.url.path == '/projects' %}active{% endif %}">Projects</a></li>
-                <li><a href="{{ url_for('experience') }}"
-                    class="{% if request.url.path == '/experience' %}active{% endif %}">Experience</a></li>
-                <li><a href="{{ url_for('contact') }}"
-                    class="{% if request.url.path == '/contact' %}active{% endif %}">Contact</a></li>
-            </ul>
-            <form action="/set-theme" method="POST">
-                <button type="submit" class="theme-btn">
-                    {% if theme == "light" %}
-                        🌙 Dark
-                    {% else %}
-                        ☀️ Light
-                    {% endif %}
-                </button>
-            </form>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="logo" href="/">{{ site.profile.short_name }}</a>
+      <div class="nav-right" id="nav-menu">
+        <nav class="nav-links" aria-label="Main">
+          {% for label, href in [("Home","/"),("About","/about"),("Skills","/skills"),("Projects","/projects"),("Experience","/experience"),("Contact","/contact")] %}
+          <a href="{{ href }}" {% if request.url.path == href %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
+          {% endfor %}
         </nav>
-    </header>
-    <main>
-        {% block content %}{% endblock %}
-    </main>
-    <footer class="footer">
-        <p>Designed & Developed by <strong>Vishnu Vardhan Anumala</strong></p>
-        <p>&copy; {{ year }} All Rights Reserved.</p>
-    </footer>
+        <div class="nav-auth">
+          {% if auth_user %}
+          <a class="nav-user" href="/account" title="Your account">{{ auth_user.name }}</a>
+          <form class="inline-form" method="post" action="/logout">
+            {{ csrf_field(csrf_token) }}
+            <button class="btn btn-outline btn-sm" type="submit">Log out</button>
+          </form>
+          
+          {% endif %}
+        </div>
+        <button class="theme-btn" type="button" id="theme-toggle" aria-label="Switch theme"></button>
+      </div>
+      <button class="menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  {% if is_admin %}
+  <div class="admin-bar" role="navigation" aria-label="Admin">
+    <div class="container admin-bar-inner">
+      <span class="admin-bar-label">Admin</span>
+      <a href="/admin">Dashboard</a>
+      <a href="/admin/profile">Profile</a>
+      <a href="/admin/projects">Projects</a>
+      <a href="/admin/experience">Experience</a>
+      <a href="/admin/skills">Skills</a>
+      <a href="/admin/certifications">Certifications</a>
+      <a href="/admin/messages">Messages</a>
+      {% if edit_url %}<a class="admin-bar-edit" href="{{ edit_url }}">Edit this page</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; {{ year }} {{ site.profile.name }}</span>
+      {{ socials(site.profile) }}
+      <a class="text-link" href="#">Back to top &uarr;</a>
+    </div>
+  </footer>
 </body>
 </html>

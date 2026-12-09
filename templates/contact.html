@@ -1,34 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Contact | Vishnu Portfolio{% endblock %}
+{% from "_macros.html" import csrf_field %}
 {% block content %}
-<section class="section contact-section">
-    <div class="section-heading">
-        <h1>Get In Touch</h1>
-        <p>Have a question or an opportunity? Feel free to contact me.</p>
-    </div>
-    {% if success %}
-        <p class="success-message">
-            Thank you! Your message has been received.
-        </p>
-    {% endif %}
-    <form action="{{ url_for('submit_contact') }}"
-          method="POST"
-          class="contact-form">
-        <label for="name">Your Name</label>
-        <input type="text" id="name" name="name"
-               placeholder="Enter your name" required>
-        <label for="email">Email Address</label>
-        <input type="email" id="email" name="email"
-               placeholder="Enter your email" required>
-        <label for="subject">Subject</label>
-        <input type="text" id="subject" name="subject"
-               placeholder="Enter subject" required>
-        <label for="message">Message</label>
-        <textarea id="message" name="message"
-                  rows="6"
-                  placeholder="Write your message..."
-                  required></textarea>
-        <button type="submit" class="btn">Send Message</button>
+<section class="section page-head">
+  <div class="container narrow">
+    <h1 class="section-title left">Contact</h1>
+    <p class="lead">Have an opportunity or a question? Send a message, or email me at
+      <a class="text-link" href="mailto:{{ site.profile.email }}">{{ site.profile.email }}</a>.</p>
+
+    {% if auth_user %}<p class="muted">Sending as <strong>{{ auth_user.name }}</strong>. Your messages are listed on your <a class="text-link" href="/account">account page</a>.</p>{% endif %}
+
+    {% if sent %}<p class="notice ok" role="status">Thanks! Your message has been sent. I'll get back to you soon.</p>{% endif %}
+    {% if error %}<p class="notice bad" role="alert">{{ error }}</p>{% endif %}
+
+    <form class="form" method="post" action="/contact">
+      {{ csrf_field(csrf_token) }}
+      <label>Name
+        <input type="text" name="name" maxlength="100" required autocomplete="name" value="{{ values.get('name', '') }}">
+      </label>
+      <label>Email
+        <input type="email" name="email" maxlength="254" required autocomplete="email" value="{{ values.get('email', '') }}">
+      </label>
+      <label>Subject
+        <input type="text" name="subject" maxlength="150" required value="{{ values.get('subject', '') }}">
+      </label>
+      <label>Message
+        <textarea name="message" rows="6" maxlength="3000" required>{{ values.get('message', '') }}</textarea>
+      </label>
+      <label class="hp" aria-hidden="true">Leave this field empty
+        <input type="text" name="website" tabindex="-1" autocomplete="off">
+      </label>
+      <button class="btn btn-solid" type="submit">Send message</button>
     </form>
+  </div>
 </section>
 {% endblock %}

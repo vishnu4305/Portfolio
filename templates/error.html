@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section page-head">
+  <div class="container narrow center">
+    <p class="big-404" aria-hidden="true">{{ code }}</p>
+    <h1 class="section-title">{{ title }}</h1>
+    <p class="lead" style="margin-inline:auto">{{ message }}</p>
+    <a class="btn btn-solid" href="/">Back to home</a>
+  </div>
+</section>
+{% endblock %}
