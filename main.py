@@ -50,7 +50,7 @@ app.include_router(admin.router)
 
 
 GOOGLE_OAUTH_STATE_COOKIE = "google_oauth_state"
-
+GOOGLE_OAUTH_VERIFIER_COOKIE = "google_oauth_code_verifier"
 
 @app.get("/google/connect")
 async def google_connect(
@@ -83,23 +83,35 @@ async def google_connect(
     state = secrets.token_urlsafe(32)
 
     authorization_url, _ = flow.authorization_url(
-        access_type="offline",
-        prompt="consent",
-        include_granted_scopes="true",
-        state=state,
-    )
+    access_type="offline",
+    prompt="consent",
+    include_granted_scopes="true",
+    state=state,
+)
 
-    response = RedirectResponse(authorization_url, status_code=303)
-    response.set_cookie(
-        GOOGLE_OAUTH_STATE_COOKIE,
-        state,
-        httponly=True,
-        secure=settings.GOOGLE_REDIRECT_URI.startswith("https://"),
-        samesite="lax",
-        max_age=600,
-        path="/google",
-    )
-    return response
+response = RedirectResponse(authorization_url, status_code=303)
+
+cookie_options = {
+    "httponly": True,
+    "secure": settings.GOOGLE_REDIRECT_URI.startswith("https://"),
+    "samesite": "lax",
+    "max_age": 600,
+    "path": "/google",
+}
+
+response.set_cookie(
+    GOOGLE_OAUTH_STATE_COOKIE,
+    state,
+    **cookie_options,
+)
+
+response.set_cookie(
+    GOOGLE_OAUTH_VERIFIER_COOKIE,
+    flow.code_verifier,
+    **cookie_options,
+)
+
+return response
 
 
 @app.get("/google/callback")
@@ -111,12 +123,16 @@ async def google_callback(
     db: Session = Depends(get_db),
 ):
     saved_state = request.cookies.get(GOOGLE_OAUTH_STATE_COOKIE, "")
-
+saved_verifier = request.cookies.get(GOOGLE_OAUTH_VERIFIER_COOKIE, "")
     response = RedirectResponse("/admin", status_code=303)
     response.delete_cookie(
         GOOGLE_OAUTH_STATE_COOKIE,
         path="/google",
     )
+    response.delete_cookie(
+    GOOGLE_OAUTH_VERIFIER_COOKIE,
+    path="/google",
+)
 
     if error:
         log.warning("Google OAuth authorization was not completed.")
@@ -140,8 +156,11 @@ async def google_callback(
         state=state,
     )
 
-    flow.fetch_token(authorization_response=str(request.url))
+   flow.code_verifier = saved_verifier
 
+flow.fetch_token(
+    code=request.query_params.get("code")
+)
     refresh_token = flow.credentials.refresh_token
 
     if not refresh_token:
