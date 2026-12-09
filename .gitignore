@@ -7,6 +7,7 @@ __pycache__/
 env/
 ENV/
 # Environment variables and secrets
+.venv/
 .env
 .env.*
 !.env.example
